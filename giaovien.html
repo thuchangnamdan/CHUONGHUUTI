@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Quản Lý Giáo Viên - Vương Quốc Hữu Tỉ (Toán 7 - Chương 1)</title>
+  <style>
+    :root {
+      --teal-dark: #0b4f48;
+      --teal-main: #0e6b60;
+      --teal-light: #e6f4f1;
+      --gold: #d99b16;
+      --gold-light: #fff8e6;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal-main));
+      color: #fff;
+      padding: 18px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar h1 { font-size: 20px; font-weight: 700; }
+    .topbar p { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-light { background: #fff; color: var(--teal-dark); }
+    .btn-light:hover { background: #f1f5f9; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:hover { filter: brightness(0.95); }
+    .btn-primary { background: var(--teal-main); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .container {
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+
+    .settings-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .settings-panel.show { display: block; }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--teal-dark); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      justify-content: space-between;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; flex: 1; }
+    .status-text { font-size: 12px; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 980px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--teal-dark); }
+    .card-desc { font-size: 12px; color: var(--muted); }
+
+    .topic-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+    .topic-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #fafcfc;
+    }
+    .topic-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .topic-name { font-weight: 600; color: var(--text); }
+    .topic-stats { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .support-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
+    .support-item {
+      border: 1px solid #fecaca;
+      background: var(--danger-bg);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .support-item.mid {
+      border-color: #fde68a;
+      background: var(--warning-bg);
+    }
+    .support-name { font-weight: 700; font-size: 14px; }
+    .support-meta { font-size: 12px; color: #475569; margin-top: 2px; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-warn { background: #fef3c7; color: var(--warning); }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      color: var(--teal-dark);
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fafc; }
+    .rank-top { font-weight: 800; color: var(--gold); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>📊 BẢNG QUẢN LÝ GIÁO VIÊN – VƯƠNG QUỐC HỮU TỈ</h1>
+        <p>Theo dõi kết quả & phân tích 14 dạng bài Chương 1 (Số hữu tỉ – Toán 7)</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-light" onclick="loadData()">🔄 Làm mới dữ liệu</button>
+        <button class="btn-gold" onclick="exportCSV()">📥 Xuất Excel / CSV</button>
+        <button class="btn-light" onclick="toggleSettings()">⚙️ Cài đặt kết nối</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="settings-panel" id="settingsPanel">
+      <div class="settings-grid">
+        <div class="field" style="grid-column: span 2;">
+          <label for="gasUrlInput">Đường dẫn Google Apps Script Web App (/exec)</label>
+          <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Mật khẩu giáo viên (nếu có đặt trong Code.gs)</label>
+          <input type="password" id="passwordInput" placeholder="Để trống nếu không dùng" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" onclick="saveSettings()">💾 Lưu & Tải lại</button>
+          <button class="btn-outline" onclick="toggleSettings()">Đóng</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">SỐ HỌC SINH ĐÃ NỘP</div>
+        <div class="kpi-value" id="kpiStudents">0</div>
+        <div class="kpi-sub" id="kpiClasses">0 lớp tham gia</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">TỈ LỆ LÀM ĐÚNG TRUNG BÌNH</div>
+        <div class="kpi-value" id="kpiAccuracy">0%</div>
+        <div class="kpi-sub" id="kpiQuestions">0 / 0 câu đúng</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">TỔNG SAO ĐẠT ĐƯỢC</div>
+        <div class="kpi-value" id="kpiStars">0 ⭐</div>
+        <div class="kpi-sub" id="kpiAvgStars">TB: 0 sao / HS</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">HS CẦN HỖ TRỢ (&lt; 50% ĐÚNG)</div>
+        <div class="kpi-value" id="kpiNeedSupport" style="color: var(--danger);">0</div>
+        <div class="kpi-sub" id="kpiHardestTopic">Dạng khó nhất: --</div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <div class="filter-group">
+        <div class="field" style="min-width: 150px;">
+          <label for="classFilter">Lọc theo lớp</label>
+          <select id="classFilter" onchange="renderAll()">
+            <option value="ALL">Tất cả các lớp</option>
+          </select>
+        </div>
+        <div class="field" style="min-width: 220px;">
+          <label for="topicFilter">Lọc theo dạng bài (14 dạng)</label>
+          <select id="topicFilter" onchange="renderAll()">
+            <option value="ALL">Tất cả 14 dạng bài</option>
+          </select>
+        </div>
+        <div class="field" style="min-width: 220px;">
+          <label for="searchInput">Tìm tên học sinh</label>
+          <input type="text" id="searchInput" placeholder="Nhập tên học sinh..." oninput="renderAll()" />
+        </div>
+      </div>
+      <div class="status-text" id="syncStatus">Đang chờ tải dữ liệu...</div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📈 Phân tích 14 dạng bài Chương 1</div>
+            <div class="card-desc">Sắp xếp theo tỉ lệ làm sai giảm dần để giáo viên ưu tiên ôn tập</div>
+          </div>
+        </div>
+        <div class="topic-list" id="topicAnalysisList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🆘 Danh sách học sinh cần hỗ trợ</div>
+            <div class="card-desc">Học sinh có tỉ lệ làm đúng dưới 50% hoặc gặp khó khăn ở dạng bài đã chọn</div>
+          </div>
+        </div>
+        <div class="support-list" id="supportList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🏆 Bảng xếp hạng & chi tiết kết quả học sinh</div>
+          <div class="card-desc">Bấm "Chi tiết" để xem kết quả từng dạng bài của mỗi học sinh</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Họ và tên</th>
+              <th>Lớp</th>
+              <th>Cấp độ</th>
+              <th>Số sao</th>
+              <th>Tỉ lệ đúng</th>
+              <th>Dạng yếu nhất</th>
+              <th>Cập nhật lúc</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle" style="font-size: 18px; color: var(--teal-dark);">Chi tiết học sinh</h3>
+          <p id="modalSubtitle" style="font-size: 12px; color: var(--muted);"></p>
+        </div>
+        <button class="btn-outline" onclick="closeModal()">✖ Đóng</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Dạng bài Chương 1</th>
+              <th>Số câu đúng</th>
+              <th>Tổng câu làm</th>
+              <th>Tỉ lệ đúng</th>
+            </tr>
+          </thead>
+          <tbody id="modalTopicBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyCQiEjBKpxYgIVJcndeEix5frroge97G2NHBAqF2HsKt5OxA3mnSz1dHtOvl4KhzVh/exec";
+
+    const TOPICS_14 = [
+      "So sánh, sắp xếp",
+      "Biểu diễn trên trục số",
+      "Số đối của số hữu tỉ",
+      "Cộng, trừ số hữu tỉ",
+      "Nhân, chia số hữu tỉ",
+      "Tính chất phân phối",
+      "Quy tắc dấu ngoặc",
+      "Lũy thừa với số mũ tự nhiên",
+      "Nhân, chia lũy thừa cùng cơ số",
+      "Lũy thừa của lũy thừa",
+      "Thứ tự phép tính",
+      "Chuyển vế, tìm x",
+      "Tìm x chứa lũy thừa",
+      "Tính tổng quy luật"
+    ];
+
+    let allStudents = [];
+
+    function getGasUrl() {
+      return (localStorage.getItem("VQHT_GAS_URL") || DEFAULT_GAS_URL).trim();
+    }
+
+    function getTeacherPassword() {
+      return (localStorage.getItem("VQHT_TEACHER_PW") || "").trim();
+    }
+
+    function toggleSettings() {
+      const panel = document.getElementById("settingsPanel");
+      panel.classList.toggle("show");
+      document.getElementById("gasUrlInput").value = getGasUrl();
+      document.getElementById("passwordInput").value = getTeacherPassword();
+    }
+
+    function saveSettings() {
+      const url = document.getElementById("gasUrlInput").value.trim();
+      const pw = document.getElementById("passwordInput").value.trim();
+      if (url) localStorage.setItem("VQHT_GAS_URL", url);
+      localStorage.setItem("VQHT_TEACHER_PW", pw);
+      document.getElementById("settingsPanel").classList.remove("show");
+      loadData();
+    }
+
+    function initTopicFilter() {
+      const select = document.getElementById("topicFilter");
+      TOPICS_14.forEach((t, idx) => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = `Dạng ${idx + 1}: ${t}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function normalizeStudent(raw) {
+      let detail = {};
+      if (raw.chiTiet) {
+        try {
+          detail = typeof raw.chiTiet === "string" ? JSON.parse(raw.chiTiet) : raw.chiTiet;
+        } catch (e) {}
+      }
+
+      const rawTopics = raw.topicStats || detail.topicStats || (raw.raw && raw.raw.topicStats) || {};
+      const topicMap = {};
+      let sumRight = 0;
+      let sumTotal = 0;
+
+      TOPICS_14.forEach(topic => {
+        const entry = rawTopics[topic] || {};
+        const total = Number(entry.total ?? entry.done ?? entry.attempts ?? 0);
+        const right = entry.right != null
+          ? Number(entry.right)
+          : (entry.correct != null ? Number(entry.correct) : Math.max(0, total - Number(entry.wrong ?? 0)));
+        topicMap[topic] = { right, total };
+        sumRight += right;
+        sumTotal += total;
+      });
+
+      const totalCorrect = Number(raw.totalCorrect ?? detail.cauDung ?? raw.correctCount ?? sumRight);
+      const totalAttempted = Number(raw.totalAttempted ?? detail.tongCauDaLam ?? sumTotal);
+      const stars = Number(raw.stars ?? detail.sao ?? raw.totalStars ?? 0);
+      const xp = Number(raw.xp ?? detail.xp ?? 0);
+      const accuracy = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+
+      let weakTopic = raw.weakTopic || detail.dangYeuNhat || "";
+      if (!weakTopic) {
+        let worstRate = 101;
+        TOPICS_14.forEach(t => {
+          const st = topicMap[t];
+          if (st.total > 0) {
+            const rate = (st.right / st.total) * 100;
+            if (rate < worstRate) {
+              worstRate = rate;
+              weakTopic = t;
+            }
+          }
+        });
+      }
+
+      return {
+        name: String(raw.name || raw.tenHocSinh || raw.studentName || "Chưa rõ tên").trim(),
+        className: String(raw.className || raw.lop || raw.cls || "Chưa rõ lớp").trim().toUpperCase(),
+        level: String(raw.level || detail.capDo || "Cấp 1").trim(),
+        stars,
+        xp,
+        totalCorrect,
+        totalAttempted,
+        accuracy,
+        weakTopic: weakTopic || "Chưa có dữ liệu",
+        topicMap,
+        timestamp: String(raw.timestamp || "")
+      };
+    }
+
+    async function loadData() {
+      const url = getGasUrl();
+      const pw = getTeacherPassword();
+      const statusEl = document.getElementById("syncStatus");
+
+      if (!url) {
+        statusEl.textContent = "Chưa cấu hình đường dẫn Web App (/exec).";
+        return;
+      }
+
+      statusEl.textContent = "⏳ Đang tải dữ liệu từ Google Sheet...";
+      try {
+        const fullUrl = pw ? `${url}${url.includes("?") ? "&" : "?"}mk=${encodeURIComponent(pw)}` : url;
+        const res = await fetch(fullUrl, { cache: "no-store" });
+        const json = await res.json();
+
+        if (json.error) {
+          statusEl.textContent = `❌ ${json.error}`;
+          return;
+        }
+
+        const list = Array.isArray(json) ? json : (json.data || json.students || []);
+        allStudents = list.map(normalizeStudent);
+
+        updateClassFilter();
+        renderAll();
+        statusEl.textContent = `✅ Đã cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")}`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "❌ Không thể tải dữ liệu. Kiểm tra quyền truy cập Web App (Anyone).";
+      }
+    }
+
+    function updateClassFilter() {
+      const select = document.getElementById("classFilter");
+      const current = select.value;
+      const classes = [...new Set(allStudents.map(s => s.className).filter(Boolean))].sort();
+      select.innerHTML = `<option value="ALL">Tất cả các lớp</option>`;
+      classes.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        select.appendChild(opt);
+      });
+      if (classes.includes(current)) select.value = current;
+    }
+
+    function getFilteredStudents() {
+      const cls = document.getElementById("classFilter").value;
+      const topic = document.getElementById("topicFilter").value;
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      return allStudents.filter(s => {
+        if (cls !== "ALL" && s.className !== cls) return false;
+        if (kw && !s.name.toLowerCase().includes(kw)) return false;
+        if (topic !== "ALL") {
+          const st = s.topicMap[topic];
+          if (!st || st.total === 0) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredStudents();
+      const selectedTopic = document.getElementById("topicFilter").value;
+
+      renderKPIs(filtered);
+      renderTopicAnalysis(filtered);
+      renderSupportList(filtered, selectedTopic);
+      renderStudentTable(filtered, selectedTopic);
+    }
+
+    function renderKPIs(students) {
+      const count = students.length;
+      const classes = new Set(students.map(s => s.className)).size;
+      const sumRight = students.reduce((acc, s) => acc + s.totalCorrect, 0);
+      const sumTotal = students.reduce((acc, s) => acc + s.totalAttempted, 0);
+      const sumStars = students.reduce((acc, s) => acc + s.stars, 0);
+      const accRate = sumTotal > 0 ? Math.round((sumRight / sumTotal) * 100) : 0;
+      const avgStars = count > 0 ? (sumStars / count).toFixed(1) : "0.0";
+      const needSupport = students.filter(s => s.totalAttempted > 0 && s.accuracy < 50).length;
+
+      document.getElementById("kpiStudents").textContent = count;
+      document.getElementById("kpiClasses").textContent = `${classes} lớp tham gia`;
+      document.getElementById("kpiAccuracy").textContent = `${accRate}%`;
+      document.getElementById("kpiQuestions").textContent = `${sumRight} / ${sumTotal} câu đúng`;
+      document.getElementById("kpiStars").textContent = `${sumStars} ⭐`;
+      document.getElementById("kpiAvgStars").textContent = `TB: ${avgStars} sao / HS`;
+      document.getElementById("kpiNeedSupport").textContent = needSupport;
+
+      const topicStats = computeTopicStats(students);
+      const hardest = [...topicStats].filter(t => t.total > 0).sort((a, b) => b.wrongRate - a.wrongRate)[0];
+      document.getElementById("kpiHardestTopic").textContent = hardest
+        ? `Dạng khó nhất: ${hardest.name} (${hardest.wrongRate}% sai)`
+        : "Dạng khó nhất: --";
+    }
+
+    function computeTopicStats(students) {
+      return TOPICS_14.map((name, idx) => {
+        let right = 0;
+        let total = 0;
+        students.forEach(s => {
+          const st = s.topicMap[name] || { right: 0, total: 0 };
+          right += st.right;
+          total += st.total;
+        });
+        const wrong = Math.max(0, total - right);
+        const wrongRate = total > 0 ? Math.round((wrong / total) * 100) : 0;
+        const rightRate = total > 0 ? Math.round((right / total) * 100) : 0;
+        return { index: idx + 1, name, right, wrong, total, wrongRate, rightRate };
+      });
+    }
+
+    function renderTopicAnalysis(students) {
+      const container = document.getElementById("topicAnalysisList");
+      const stats = computeTopicStats(students).sort((a, b) => b.wrongRate - a.wrongRate);
+
+      container.innerHTML = stats.map(t => {
+        let color = "var(--success)";
+        if (t.wrongRate >= 50) color = "var(--danger)";
+        else if (t.wrongRate >= 30) color = "var(--warning)";
+
+        return `
+          <div class="topic-item">
+            <div class="topic-top">
+              <span class="topic-name">${t.index}. ${escapeHtml(t.name)}</span>
+              <span class="topic-stats">Sai: <b>${t.wrongRate}%</b> (${t.right}/${t.total} đúng)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${t.wrongRate}%; background: ${color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSupportList(students, selectedTopic) {
+      const container = document.getElementById("supportList");
+      const candidates = students
+        .map(s => {
+          if (selectedTopic !== "ALL") {
+            const st = s.topicMap[selectedTopic] || { right: 0, total: 0 };
+            const rate = st.total > 0 ? Math.round((st.right / st.total) * 100) : 100;
+            return { ...s, focusRight: st.right, focusTotal: st.total, focusRate: rate };
+          }
+          return { ...s, focusRight: s.totalCorrect, focusTotal: s.totalAttempted, focusRate: s.accuracy };
+        })
+        .filter(s => s.focusTotal > 0 && s.focusRate < 60)
+        .sort((a, b) => a.focusRate - b.focusRate);
+
+      if (candidates.length === 0) {
+        container.innerHTML = `<div class="empty-state">🎉 Chưa có học sinh nào dưới 60% tỉ lệ đúng trong bộ lọc hiện tại.</div>`;
+        return;
+      }
+
+      container.innerHTML = candidates.map(s => {
+        const isSevere = s.focusRate < 40;
+        const label = selectedTopic !== "ALL"
+          ? `${selectedTopic}: ${s.focusRight}/${s.focusTotal} đúng`
+          : `Yếu nhất: ${s.weakTopic}`;
+        return `
+          <div class="support-item ${isSevere ? "" : "mid"}">
+            <div>
+              <div class="support-name">${escapeHtml(s.name)} <span style="font-weight:500; color:var(--muted);">(${escapeHtml(s.className)})</span></div>
+              <div class="support-meta">${escapeHtml(label)} • Đã làm ${s.focusRight}/${s.focusTotal} câu</div>
+            </div>
+            <span class="badge ${isSevere ? "badge-danger" : "badge-warn"}">${s.focusRate}% đúng</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStudentTable(students, selectedTopic) {
+      const tbody = document.getElementById("studentTableBody");
+      const sorted = [...students].sort((a, b) => {
+        if (b.stars !== a.stars) return b.stars - a.stars;
+        if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+        return b.xp - a.xp;
+      });
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Không có dữ liệu học sinh phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((s, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? "🥇 " : rank === 2 ? "🥈 " : rank === 3 ? "🥉 " : "";
+        let rate = s.accuracy;
+        let subText = `(${s.totalCorrect}/${s.totalAttempted})`;
+        if (selectedTopic !== "ALL") {
+          const st = s.topicMap[selectedTopic] || { right: 0, total: 0 };
+          rate = st.total > 0 ? Math.round((st.right / st.total) * 100) : 0;
+          subText = `(${st.right}/${st.total})`;
+        }
+
+        const badgeClass = rate >= 75 ? "badge-ok" : rate >= 50 ? "badge-warn" : "badge-danger";
+
+        return `
+          <tr>
+            <td class="${rank <= 3 ? "rank-top" : ""}">${medal}#${rank}</td>
+            <td><b>${escapeHtml(s.name)}</b></td>
+            <td>${escapeHtml(s.className)}</td>
+            <td>${escapeHtml(s.level)}</td>
+            <td><b>${s.stars}</b> ⭐</td>
+            <td><span class="badge ${badgeClass}">${rate}%</span> <span style="color:var(--muted); font-size:11px;">${subText}</span></td>
+            <td>${escapeHtml(s.weakTopic)}</td>
+            <td style="font-size:12px; color:var(--muted);">${escapeHtml(s.timestamp)}</td>
+            <td><button class="btn-outline" onclick="openDetail('${escapeJs(s.name)}', '${escapeJs(s.className)}')">Chi tiết</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openDetail(name, className) {
+      const st = allStudents.find(s => s.name === name && s.className === className);
+      if (!st) return;
+
+      document.getElementById("modalTitle").textContent = `${st.name} – Lớp ${st.className}`;
+      document.getElementById("modalSubtitle").textContent =
+        `Cấp độ: ${st.level} | Tổng sao: ${st.stars} ⭐ | Tỉ lệ đúng chung: ${st.accuracy}% (${st.totalCorrect}/${st.totalAttempted})`;
+
+      const tbody = document.getElementById("modalTopicBody");
+      tbody.innerHTML = TOPICS_14.map((topic, i) => {
+        const info = st.topicMap[topic] || { right: 0, total: 0 };
+        const pct = info.total > 0 ? Math.round((info.right / info.total) * 100) : 0;
+        const badge = info.total === 0
+          ? `<span class="badge" style="background:#f1f5f9; color:#64748b;">Chưa làm</span>`
+          : `<span class="badge ${pct >= 75 ? "badge-ok" : pct >= 50 ? "badge-warn" : "badge-danger"}">${pct}%</span>`;
+
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(topic)}</td>
+            <td>${info.right}</td>
+            <td>${info.total}</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("detailModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.remove("show");
+    }
+
+    function exportCSV() {
+      const filtered = getFilteredStudents();
+      if (filtered.length === 0) {
+        alert("Không có dữ liệu để xuất.");
+        return;
+      }
+
+      const headers = [
+        "Họ và tên",
+        "Lớp",
+        "Cấp độ",
+        "Số sao",
+        "Câu đúng",
+        "Tổng câu làm",
+        "Tỉ lệ đúng (%)",
+        "Dạng yếu nhất",
+        ...TOPICS_14.map((t, i) => `Dạng ${i + 1} (${t}) - Đúng/Tổng`)
+      ];
+
+      const rows = filtered.map(s => [
+        s.name,
+        s.className,
+        s.level,
+        s.stars,
+        s.totalCorrect,
+        s.totalAttempted,
+        s.accuracy,
+        s.weakTopic,
+        ...TOPICS_14.map(t => {
+          const info = s.topicMap[t] || { right: 0, total: 0 };
+          return `${info.right}/${info.total}`;
+        })
+      ]);
+
+      const csvContent = "﻿" + [headers, ...rows]
+        .map(r => r.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("
+");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KetQua_Chuong1_SoHuuTi_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str ?? "").replace(/\/g, "\\").replace(/'/g, "\'");
+    }
+
+    initTopicFilter();
+    loadData();
+  </script>
+</body>
+</html>
