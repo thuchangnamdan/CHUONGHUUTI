@@ -1001,14 +1001,11 @@ let teacherConfig = JSON.parse(localStorage.getItem('vqht_teacher_cfg')) || {
   schoolName: "Trường THCS Nam Đàn",
   scriptUrl: DEFAULT_SCRIPT_URL
 };
-if (
-  !teacherConfig.scriptUrl ||
-  teacherConfig.scriptUrl.includes("AKfycbw0oMivE_Frrr") ||
-  teacherConfig.scriptUrl.includes("AKfycbyCQiEjBKpxYgIVJcndeEix5frroge97G2NHBAqF2HsKt5OxA3mnSz1dHtOvl4KhzVh") ||
-  teacherConfig.scriptUrl.includes("AKfycbwlZAxP4fxTuRSS-ou02lOoMay-mPSDU4DpgQfop8yYvWyaiWtjo1aqfnEqNnjniKjI")
-) {
+// Ép mọi máy chuyển sang link /exec mới đúng 1 lần (v3), tránh còn lưu link script cũ trong trình duyệt
+if (!teacherConfig.scriptUrl || localStorage.getItem('vqht_url_ver') !== 'v3') {
   teacherConfig.scriptUrl = DEFAULT_SCRIPT_URL;
   localStorage.setItem('vqht_teacher_cfg', JSON.stringify(teacherConfig));
+  localStorage.setItem('vqht_url_ver', 'v3');
 }
 
 let sfxEnabled = true;
